@@ -1,0 +1,35 @@
+<% title = 'Activate your account' %>
+<%- include('../partials/header') %>
+
+<div class="form-card wide">
+  <h2>Activate your Blueseafare account</h2>
+  <p class="field-hint" style="margin-bottom: 20px;">
+    A one-time registration fee of <strong>₦<%= config.fees.registrationFeeNaira.toLocaleString() %></strong> activates
+    your ability to list products and generate affiliate links.
+  </p>
+
+  <div class="buy-box" style="margin-bottom: 24px;">
+    <h3 style="margin-bottom:10px;">Pay by bank transfer</h3>
+    <p style="margin:0;"><strong>Bank:</strong> <%= config.producer.bankName %></p>
+    <p style="margin:0;"><strong>Account number:</strong> <%= config.producer.accountNumber %></p>
+    <p style="margin:0;"><strong>Account name:</strong> <%= config.producer.name %></p>
+    <p style="margin:0;"><strong>Amount:</strong> ₦<%= config.fees.registrationFeeNaira.toLocaleString() %></p>
+  </div>
+
+  <% if (pending && pending.status === 'pending') { %>
+    <div class="error-box" style="background:#FBEFD9; border-color:#D9A441; color:#8A6A1F;">
+      Your payment reference "<%= pending.reference %>" was submitted and is awaiting verification. You'll be able to
+      list products as soon as it's confirmed — refresh this page after checking with the admin.
+    </div>
+  <% } else { %>
+    <% if (error) { %><div class="error-box"><%= error %></div><% } %>
+    <form method="POST" action="/billing/registration-fee">
+      <label for="reference">Transaction reference / narration you used</label>
+      <input type="text" id="reference" name="reference" placeholder="e.g. the reference shown in your Opay transfer receipt" required>
+      <div class="field-hint">After transferring the amount above, enter the reference so it can be matched and confirmed.</div>
+      <button type="submit" class="btn btn-gold btn-block">I've paid — submit for verification</button>
+    </form>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

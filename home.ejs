@@ -1,0 +1,34 @@
+<% title = 'Blueseafare — Digital Products & Ebooks' %>
+<%- include('partials/header') %>
+
+<div class="hero">
+  <div class="eyebrow">Creators &amp; Affiliates Welcome</div>
+  <h1>Sell your ebooks. Grow with affiliates.</h1>
+  <p class="lede">Blueseafare is a marketplace where anyone can publish a digital product, and anyone can earn commission promoting the ones they love.</p>
+</div>
+
+<% if (products.length === 0) { %>
+  <p class="empty-note">No products yet. <a href="/products/new">Be the first to publish one.</a></p>
+<% } else { %>
+  <div class="product-grid">
+    <% products.forEach(p => { %>
+      <a class="book-card" href="/p/<%= p.slug %>">
+        <div class="book-cover">
+          <% if (p.cover_image) { %>
+            <img src="<%= p.cover_image %>" alt="<%= p.title %>">
+          <% } else { %>
+            <span><%= p.title %></span>
+          <% } %>
+          <% if (p.affiliate_enabled) { %><span class="affiliate-badge"><%= p.commission_percent %>% commission</span><% } %>
+        </div>
+        <div class="book-info">
+          <h3><%= p.title %></h3>
+          <div class="seller">by <%= p.seller_name %></div>
+          <div class="price">$<%= (p.price_cents / 100).toFixed(2) %></div>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,39 @@
+<% title = product.title %>
+<%- include('partials/header') %>
+
+<div class="product-detail">
+  <div class="book-cover" style="width: 100%;">
+    <% if (product.cover_image) { %>
+      <img src="<%= product.cover_image %>" alt="<%= product.title %>">
+    <% } else { %>
+      <span><%= product.title %></span>
+    <% } %>
+  </div>
+
+  <div>
+    <h1><%= product.title %></h1>
+    <div class="seller-line">by <%= product.seller_name %></div>
+    <p><%= product.description %></p>
+
+    <div class="buy-box">
+      <div class="price-large">$<%= (product.price_cents / 100).toFixed(2) %></div>
+      <% if (refCode) { %>
+        <p class="field-hint">You were referred by an affiliate — thanks for supporting them!</p>
+      <% } %>
+      <a class="btn btn-gold btn-block" href="/checkout/<%= product.id %>">Buy now</a>
+    </div>
+
+    <% if (product.affiliate_enabled) { %>
+      <p class="field-hint" style="margin-top:18px;">
+        This product pays <strong><%= product.commission_percent %>% commission</strong> to affiliates.
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <a href="/affiliates/browse">Get your referral link &rarr;</a>
+        <% } else { %>
+          <a href="/register">Sign up to promote it &rarr;</a>
+        <% } %>
+      </p>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Blueseafare' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">Blueseafare</a>
+      <nav class="main-nav">
+        <a href="/">Browse</a>
+        <% if (currentUser) { %>
+          <a href="/affiliates/browse">Promote &amp; Earn</a>
+          <a href="/products/new">Sell a Product</a>
+          <a href="/dashboard">Dashboard</a>
+          <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+            <a href="/admin/payments">Admin</a>
+          <% } %>
+          <form action="/logout" method="POST" class="inline-form">
+            <button type="submit" class="link-button">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Log in</a>
+          <a href="/register" class="nav-cta">Get Started</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="container">

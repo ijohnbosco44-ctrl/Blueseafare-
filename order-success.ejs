@@ -1,0 +1,16 @@
+<% title = 'Order complete' %>
+<%- include('partials/header') %>
+
+<div class="success-box">
+  <div class="checkmark">✓</div>
+  <h1>You're all set</h1>
+  <p>Thanks for your purchase of <strong><%= order.title %></strong>.</p>
+  <% if (order.status === 'paid') { %>
+    <a class="btn btn-gold" href="<%= order.file_path %>" download="<%= order.file_original_name %>">Download your file</a>
+    <p class="field-hint" style="margin-top:16px;">A copy of this link was also noted against your email, <%= order.buyer_email %>.</p>
+  <% } else { %>
+    <p class="field-hint">Your payment is being confirmed. Your download link will be available once it clears.</p>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

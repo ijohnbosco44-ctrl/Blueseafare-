@@ -1,0 +1,41 @@
+<% title = 'Promote products & earn' %>
+<%- include('../partials/header') %>
+
+<h1>Promote &amp; earn</h1>
+<p class="dash-tabs-note">Generate a unique referral link for any product below. You earn commission on every sale it brings in.</p>
+
+<% if (products.length === 0) { %>
+  <p class="empty-note">No products are open to affiliates right now. Check back soon.</p>
+<% } else { %>
+  <div class="product-grid">
+    <% products.forEach(p => { %>
+      <div class="book-card">
+        <div class="book-cover">
+          <% if (p.cover_image) { %>
+            <img src="<%= p.cover_image %>" alt="<%= p.title %>">
+          <% } else { %>
+            <span><%= p.title %></span>
+          <% } %>
+          <span class="affiliate-badge"><%= p.commission_percent %>% commission</span>
+        </div>
+        <div class="book-info">
+          <h3><%= p.title %></h3>
+          <div class="seller">by <%= p.seller_name %></div>
+          <div class="price">$<%= (p.price_cents / 100).toFixed(2) %></div>
+
+          <% if (linkMap[p.id]) { %>
+            <div class="link-box" style="margin-top:12px;">
+              <input type="text" readonly value="/p/<%= p.slug %>?ref=<%= linkMap[p.id] %>">
+            </div>
+          <% } else { %>
+            <form method="POST" action="/affiliates/generate/<%= p.id %>" style="margin-top:12px;">
+              <button type="submit" class="btn btn-small btn-gold btn-block">Get my link</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

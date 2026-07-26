@@ -1,0 +1,59 @@
+<% title = 'Admin — Payment verification' %>
+<%- include('../partials/header') %>
+
+<h1>Payment verification</h1>
+<p class="dash-tabs-note">Confirm each transfer landed in your Opay account, then verify it here to unlock the user's account or Pro plan.</p>
+
+<div class="section-block">
+  <h3>Pending (<%= pending.length %>)</h3>
+  <% if (pending.length === 0) { %>
+    <p class="empty-note">Nothing waiting on you right now.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Reference</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+        <% pending.forEach(p => { %>
+          <tr>
+            <td><%= p.user_name %><br><span class="field-hint"><%= p.user_email %></span></td>
+            <td><%= p.type === 'registration' ? 'Registration fee' : 'Pro upgrade' %></td>
+            <td>₦<%= p.amount_naira.toLocaleString() %></td>
+            <td><code><%= p.reference %></code></td>
+            <td><%= new Date(p.created_at).toLocaleString() %></td>
+            <td>
+              <form method="POST" action="/admin/payments/<%= p.id %>/verify" class="inline-form">
+                <button type="submit" class="btn btn-small btn-gold">Verify</button>
+              </form>
+              <form method="POST" action="/admin/payments/<%= p.id %>/reject" class="inline-form">
+                <button type="submit" class="btn btn-small">Reject</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="section-block">
+  <h3>Recent decisions</h3>
+  <% if (recent.length === 0) { %>
+    <p class="empty-note">No history yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Status</th><th>Decided</th></tr></thead>
+      <tbody>
+        <% recent.forEach(p => { %>
+          <tr>
+            <td><%= p.user_name %></td>
+            <td><%= p.type === 'registration' ? 'Registration fee' : 'Pro upgrade' %></td>
+            <td>₦<%= p.amount_naira.toLocaleString() %></td>
+            <td><span class="status-pill <%= p.status === 'verified' ? 'paid' : 'pending' %>"><%= p.status %></span></td>
+            <td><%= new Date(p.verified_at).toLocaleString() %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

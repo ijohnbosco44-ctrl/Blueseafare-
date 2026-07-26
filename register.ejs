@@ -1,0 +1,24 @@
+<% title = 'Create your account' %>
+<%- include('partials/header') %>
+
+<div class="form-card">
+  <h2>Join the marketplace</h2>
+  <p class="field-hint" style="margin-bottom: 20px;">One account lets you sell products and promote others' products as an affiliate.</p>
+  <% if (error) { %><div class="error-box"><%= error %></div><% } %>
+  <form method="POST" action="/register">
+    <label for="name">Full name</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" minlength="6" required>
+    <div class="field-hint">At least 6 characters.</div>
+
+    <button type="submit" class="btn btn-gold btn-block">Create account</button>
+  </form>
+  <p class="form-footer-link">Already have an account? <a href="/login">Log in</a></p>
+</div>
+
+<%- include('partials/footer') %>

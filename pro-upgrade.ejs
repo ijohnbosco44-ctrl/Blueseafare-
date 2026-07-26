@@ -1,0 +1,34 @@
+<% title = 'Upgrade to Pro' %>
+<%- include('../partials/header') %>
+
+<div class="form-card wide">
+  <h2>Upgrade to Blueseafare Pro</h2>
+  <p class="field-hint" style="margin-bottom: 20px;">
+    Pay a one-time fee of <strong>₦<%= config.fees.proUpgradeFeeNaira.toLocaleString() %></strong> and keep
+    <strong>100%</strong> of every sale and every affiliate commission from then on — no more
+    <%= config.fees.freePlanCommissionPercent %>% platform fee.
+  </p>
+
+  <div class="buy-box" style="margin-bottom: 24px;">
+    <h3 style="margin-bottom:10px;">Pay by bank transfer</h3>
+    <p style="margin:0;"><strong>Bank:</strong> <%= config.producer.bankName %></p>
+    <p style="margin:0;"><strong>Account number:</strong> <%= config.producer.accountNumber %></p>
+    <p style="margin:0;"><strong>Account name:</strong> <%= config.producer.name %></p>
+    <p style="margin:0;"><strong>Amount:</strong> ₦<%= config.fees.proUpgradeFeeNaira.toLocaleString() %></p>
+  </div>
+
+  <% if (pending && pending.status === 'pending') { %>
+    <div class="error-box" style="background:#FBEFD9; border-color:#D9A441; color:#8A6A1F;">
+      Your payment reference "<%= pending.reference %>" was submitted and is awaiting verification.
+    </div>
+  <% } else { %>
+    <% if (error) { %><div class="error-box"><%= error %></div><% } %>
+    <form method="POST" action="/billing/pro-upgrade">
+      <label for="reference">Transaction reference / narration you used</label>
+      <input type="text" id="reference" name="reference" placeholder="e.g. the reference shown in your Opay transfer receipt" required>
+      <button type="submit" class="btn btn-gold btn-block">I've paid — submit for verification</button>
+    </form>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,158 @@
+<% title = 'Dashboard' %>
+<%- include('../partials/header') %>
+
+<h1>Your dashboard</h1>
+<p class="dash-tabs-note">Track your sales as a seller and your commissions as an affiliate, all in one place.</p>
+
+<% if (!account.registration_paid) { %>
+  <div class="error-box" style="background:#FBEFD9; border-color:#D9A441; color:#8A6A1F; margin-bottom:30px;">
+    Your account isn't activated yet. <a href="/billing/registration-fee">Pay the ₦<%= config.fees.registrationFeeNaira.toLocaleString() %> registration fee</a> to start selling or promoting products.
+  </div>
+<% } else if (account.plan === 'free') { %>
+  <div class="buy-box" style="margin-bottom:30px;">
+    <strong>Free plan</strong> — Blueseafare takes <%= config.fees.freePlanCommissionPercent %>% of every sale and every affiliate commission you earn.
+    <a href="/billing/pro-upgrade">Upgrade to Pro for ₦<%= config.fees.proUpgradeFeeNaira.toLocaleString() %> and keep 100% &rarr;</a>
+  </div>
+<% } else { %>
+  <div class="buy-box" style="margin-bottom:30px;">
+    <strong>Pro plan</strong> — you keep 100% of every sale and affiliate commission. No platform fee.
+  </div>
+<% } %>
+
+<div class="section-block">
+  <h2>Selling</h2>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="num">$<%= (sellerStats.earnings / 100).toFixed(2) %></div>
+      <div class="label">Total earnings (paid orders)</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= sellerStats.sales %></div>
+      <div class="label">Total sales</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= myProducts.length %></div>
+      <div class="label">Products listed</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">$<%= (sellerStats.fees_paid / 100).toFixed(2) %></div>
+      <div class="label">Blueseafare fees paid</div>
+    </div>
+  </div>
+
+  <form method="POST" action="/dashboard/payout" style="margin-bottom: 30px;">
+    <input type="hidden" name="role" value="seller">
+    <button type="submit" class="btn btn-small">Request payout of available seller earnings</button>
+  </form>
+
+  <div class="section-head">
+    <h3>Your products</h3>
+    <a href="/products/new" class="btn btn-small btn-gold">+ New product</a>
+  </div>
+  <% if (myProducts.length === 0) { %>
+    <p class="empty-note">You haven't listed anything yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Price</th><th>Affiliate</th><th></th></tr></thead>
+      <tbody>
+        <% myProducts.forEach(p => { %>
+          <tr>
+            <td><%= p.title %></td>
+            <td>$<%= (p.price_cents / 100).toFixed(2) %></td>
+            <td><%= p.affiliate_enabled ? p.commission_percent + '% commission' : '—' %></td>
+            <td><a href="/p/<%= p.slug %>">View</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+
+  <h3 style="margin-top:30px;">Recent sales</h3>
+  <% if (recentSales.length === 0) { %>
+    <p class="empty-note">No sales yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Product</th><th>Buyer</th><th>Amount</th><th>You earned</th><th>Status</th></tr></thead>
+      <tbody>
+        <% recentSales.forEach(o => { %>
+          <tr>
+            <td><%= o.title %></td>
+            <td><%= o.buyer_email %></td>
+            <td>$<%= (o.amount_cents / 100).toFixed(2) %></td>
+            <td>$<%= (o.seller_earnings_cents / 100).toFixed(2) %></td>
+            <td><span class="status-pill <%= o.status %>"><%= o.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="section-block">
+  <h2>Affiliate earnings</h2>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="num">$<%= (affiliateStats.earnings / 100).toFixed(2) %></div>
+      <div class="label">Commission earned</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= affiliateStats.conversions %></div>
+      <div class="label">Conversions</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= myLinks.reduce((s,l) => s + l.clicks, 0) %></div>
+      <div class="label">Total clicks</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">$<%= (affiliateStats.fees_paid / 100).toFixed(2) %></div>
+      <div class="label">Blueseafare fees paid</div>
+    </div>
+  </div>
+
+  <form method="POST" action="/dashboard/payout" style="margin-bottom: 30px;">
+    <input type="hidden" name="role" value="affiliate">
+    <button type="submit" class="btn btn-small">Request payout of available commission</button>
+  </form>
+
+  <div class="section-head">
+    <h3>Your referral links</h3>
+    <a href="/affiliates/browse" class="btn btn-small btn-gold">Browse products to promote</a>
+  </div>
+  <% if (myLinks.length === 0) { %>
+    <p class="empty-note">You haven't generated any referral links yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Product</th><th>Clicks</th><th>Your link</th></tr></thead>
+      <tbody>
+        <% myLinks.forEach(l => { %>
+          <tr>
+            <td><%= l.title %></td>
+            <td><%= l.clicks %></td>
+            <td><code>/p/<%= l.slug %>?ref=<%= l.code %></code></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (payouts.length > 0) { %>
+<div class="section-block">
+  <h3>Payout requests</h3>
+  <table class="data-table">
+    <thead><tr><th>Role</th><th>Amount</th><th>Status</th><th>Requested</th></tr></thead>
+    <tbody>
+      <% payouts.forEach(p => { %>
+        <tr>
+          <td><%= p.role %></td>
+          <td>$<%= (p.amount_cents / 100).toFixed(2) %></td>
+          <td><span class="status-pill pending"><%= p.status %></span></td>
+          <td><%= new Date(p.created_at).toLocaleDateString() %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>
